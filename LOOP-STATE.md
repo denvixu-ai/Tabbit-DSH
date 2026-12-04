@@ -1,1 +1,1 @@
-轮次 0，状态 ok（搭建完成，已进入日常循环）
+轮次 1，状态 ready_for_dsh（已写入首版方案、代码与 inbox/task-1.md，等待 dsh 执行部署并回写 round-1 报告）

@@ -18,3 +18,8 @@ Thumbs.db
 
 # Logs
 *.log
+
+# Runtime artifacts
+src/.runtime/
+__pycache__/
+*.pyc
