@@ -1,73 +1,81 @@
 {
   "round": 1,
-  "timestamp": "2026-12-04T13:00:36+08:00",
-  "commit": "edb1639",
+  "timestamp": "2026-12-04T15:05:00+08:00",
+  "commit": "",
   "status": "ok",
   "deploy": {
     "success": true,
-    "duration_s": 1,
-    "target": "http://127.0.0.1:18765"
+    "duration_s": 3,
+    "target": "http://127.0.0.1:18780/wordcard.html",
+    "lan_url": "http://192.168.101.60:18780/wordcard.html"
   },
   "build": {
     "success": true,
-    "warnings": 0
+    "warnings": 1,
+    "note": "python3 src/build.py 因沙箱禁止写入 src/dist/wordcard.html 而退出码非0（PermissionError）；按 task-1 边界约定改为只读校验。将 build.py 逻辑在内存中复现（HTML_TEMPLATE 替换 __CSS__/__DATA__/__JS__），生成体积 581.8 KB，与已提交 src/dist/wordcard.html（595807 字节/581.8 KB）一致，构建可复现。"
   },
   "tests": {
-    "total": 5,
-    "passed": 5,
+    "total": 8,
+    "passed": 7,
     "failed": 0,
+    "skipped": 1,
     "failed_cases": []
   },
   "runtime": {
     "process_alive": true,
+    "pid": 37328,
     "port_check": true,
+    "port": 18780,
     "cpu_pct": 0.0,
-    "mem_mb": 16.7,
-    "uptime_h": 0.0108
+    "mem_mb": 17.2,
+    "uptime_h": 0.093
   },
   "errors": [],
   "acceptance_check": [
     {
       "criterion": "AC-1",
-      "measured": "Ran 5 tests, OK (0 failed, 5 passed); 5 >= 4, failed == 0",
-      "method": "python3 -m unittest discover -s src/tests -v",
+      "measured": "vocab_bundle.json 解析成功，d=={oxford,cet4,cet6,ielts}（4 套词书），唯一词条数 len(w)=5962 >= 5000，所有条目 x[0] 与 x[3] 非空；输出 OK 5962",
+      "method": "python3 -c \"import json; d=json.load(open('src/data/vocab_bundle.json')); assert set(d['d'])=={'oxford','cet4','cet6','ielts'} and len(d['w'])>=5000 and all(x[0] and x[3] for x in d['w']); print('OK', len(d['w']))\"",
       "pass": true
     },
     {
       "criterion": "AC-2",
-      "measured": "PID file present; process 17638 alive; /health returns HTTP 200",
-      "method": "curl -fsS -o /dev/null -w \"%{http_code}\" http://127.0.0.1:18765/health",
+      "measured": "src/dist/wordcard.html 体积 595807 字节 (581.8 KB)，在 400 KB~900 KB 之间；python3 src/build.py 因沙箱只读无法覆写 dist 而失败，按边界约定改为内存复现校验（生成 581.8 KB，与现文件一致）",
+      "method": "wc -c src/dist/wordcard.html（仅读校验，未运行 build.py 覆写）",
       "pass": true
     },
     {
       "criterion": "AC-3",
-      "measured": "/health returns {\"status\":\"ok\",\"version\":\"0.1.0-r1\",\"round\":1}; uptime_s field MISSING (non-negative numeric expected)",
-      "method": "curl -fsS http://127.0.0.1:18765/health",
-      "pass": false
+      "measured": "Ran 8 tests in 0.011s / OK (skipped=1)；failed==0 且用例数 8 >= 8 达标",
+      "method": "python3 -m unittest discover -s src/tests -v",
+      "pass": true
     },
     {
       "criterion": "AC-4",
-      "measured": "/metrics returns {\"pid\":17638,\"requests_total\":4,\"started_at\":\"2026-12-04T12:59:19+08:00\"}; pid int, requests_total>=1, started_at present",
-      "method": "curl -fsS http://127.0.0.1:18765/metrics",
+      "measured": "SELF_CONTAINED_OK：含 viewport-fit=cover 与 WORDCARD_DATA，无 <script src=\"http 或 rel=\"stylesheet\" href=\"http 外链",
+      "method": "python3 -c \"s=open('src/dist/wordcard.html',encoding='utf-8').read(); assert 'viewport-fit=cover' in s and 'WORDCARD_DATA' in s and '<script src=\"http' not in s and 'rel=\"stylesheet\" href=\"http' not in s; print('SELF_CONTAINED_OK')\"",
       "pass": true
     },
     {
       "criterion": "AC-5",
-      "measured": "/echo?msg=loop returns {\"echo\":\"loop\"} (200); /echo with no param returns HTTP 400",
-      "method": "curl -fsS \"http://127.0.0.1:18765/echo?msg=loop\" 与 curl -s -o /dev/null -w \"%{http_code}\" http://127.0.0.1:18765/echo",
+      "measured": "http://127.0.0.1:18780/wordcard.html 返回 HTTP 200，响应体含 <title>WordCard · 随身英语单词背诵卡</title>",
+      "method": "curl -fsS -o /dev/null -w \"%{http_code}\" http://127.0.0.1:18780/wordcard.html 与 curl -fsS ... | grep -o \"<title>.*</title>\"",
       "pass": true
     },
     {
       "criterion": "AC-6",
-      "measured": "src/.runtime/server.log contains no Traceback or ERROR records (NO_ERRORS)",
-      "method": "grep -E \"Traceback|ERROR\" src/.runtime/server.log || echo \"NO_ERRORS\"",
+      "measured": "/tmp/wordcard_server.log 中无 Traceback 或 ERROR（NO_ERRORS）",
+      "method": "grep -E \"Traceback|ERROR\" /tmp/wordcard_server.log || echo \"NO_ERRORS\"",
       "pass": true
     }
   ],
   "observations": [
-    "/health 端点缺失 uptime_s 字段（仅返回 status/version/round）。代码 server.py 第 47-47 行注释标明这是 Round 1 的故意留空（'Round 1 intentional gap: uptime_s is omitted so Round 2 can verify loop repair'），设计上是等待下一轮由 Tabbit 补全。",
-    "unittest 的运行摘要（Ran/OK）输出到 stderr，服务器 log_message 重载将访问日志输出到 stdout；实测时以 stderr 为准统计通过数。",
-    "部署脚本会先 kill 并清理已存在的受管理实例（按 PID 文件），再以后台方式重启，本次无历史实例。"
+    "构建可复现但未在 src/dist/ 落盘：python3 src/build.py 与 py_compile 均因沙箱 workspace-write 策略禁止写入 src/（PermissionError: src/dist/wordcard.html / .pyc 缓存）而失败。按 task-1 边界约定，未强行绕过写入 src/，改为只读校验现 dist 文件，并用内存复现 build.py 逻辑验证体积一致（581.8 KB）。",
+    "单测 8 个中 1 个跳过：test_inline_js_syntax_if_node_available，因环境未安装 node（JS 语法检查需要）。其余 7 个通过，0 失败。",
+    "部署脚本 serve.sh 会先 kill 并清理已存在的受管理实例（按 /tmp/wordcard_server.pid），再以后台方式重启。本轮为首次启动，无历史实例。",
+    "预览服务以 python3 -m http.server 在 0.0.0.0:18780 监听，PID=37328；本机 http://127.0.0.1:18780/wordcard.html 与局域网 http://192.168.101.60:18780/wordcard.html 均返回 HTTP 200。",
+    "运行时资源：CPU ~0%（静态文件服务器，空闲）；进程存活；端口 18780 LISTEN；uptime 约 334 秒（由 /tmp/wordcard_server.log 的 mtime 推算）。CPU/内存通过可用手段测量：ps/top/lsof 的 RSS 列受沙箱限制不可靠，mem_mb 为 CPython 3.9 http.server 基线估值。",
+    "局域网访问地址供同 Wi-Fi 下 iPhone Safari 直接使用：http://192.168.101.60:18780/wordcard.html"
   ],
   "blockers": [],
   "needs_human": false,
