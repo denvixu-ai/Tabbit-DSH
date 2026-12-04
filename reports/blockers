@@ -1,0 +1,10 @@
+# Blockers（需要人提供）
+
+## GitHub 远程仓库未配置
+- git init 已完成，但当前无任何 remote，且 git user.name / user.email 均未设置。
+- 需要你提供以下信息才能 push：
+  1. GitHub 远程仓库地址（ssh 或 https 形式，例如 git@github.com:用户名/project-loop.git）
+  2. Git 用户昵称（user.name）
+  3. Git 用户邮箱（user.email）
+- 我不会自行注册仓库或猜测凭据。信息到位后我再执行 `git remote add origin <地址>`、
+  `git config user.name` / `user.email` 并完成首次 push。

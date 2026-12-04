@@ -1,0 +1,8 @@
+{"round":0,"timestamp":"ISO8601","commit":"","status":"ok|degraded|blocked|needs_human",
+"deploy":{"success":true,"duration_s":0,"target":""},
+"build":{"success":true,"warnings":0},
+"tests":{"total":0,"passed":0,"failed":0,"failed_cases":[{"name":"","error_signature":"","stack_excerpt":""}]},
+"runtime":{"process_alive":true,"port_check":true,"cpu_pct":0,"mem_mb":0,"uptime_h":0},
+"errors":[{"signature":"","count":0,"sample_stack":"","source_log":""}],
+"acceptance_check":[{"criterion":"","measured":"","method":"","pass":false}],
+"observations":[],"blockers":[],"needs_human":false,"needs_human_reason":""}
