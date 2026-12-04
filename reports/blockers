@@ -10,12 +10,13 @@
   `git config user.name` / `user.email` 并完成首次 push。
 - 已提供并按你给的填写：origin = https://github.com/denvixu-ai/Tabbit-DSH.git，
   user.name = denvixu-ai，user.email = denvixu@gmail.com。remote 已 add。
-- 但首次 push 失败，当前有两个待决问题（需你处理）：
-  1. 认证缺失：HTTPS push 要求 GitHub 个人访问令牌（PAT）或 SSH key；本机当前
-     两者皆无（~/.ssh 无密钥、无 GH_* 环境变量、无 credential helper）。
-  2. 网络不通：`git ls-remote https://github.com/...` 与 curl 均超时（15s 无响应），
-     说明当前网络路径可能无法访问 github.com。
-  请你确认本机能否访问 github.com（或改用代理/SSH），并选择一种认证方式：
-  - HTTPS：在 GitHub 生成 PAT（classic，勾选 repo）→ 我把它配进 git credential helper；
-  - SSH：在本机 `ssh-keygen` 生成密钥，把公钥加到 GitHub SSH keys → 我改用
-    git@github.com:denvixu-ai/Tabbit-DSH.git 并 push。
+- 已解决（2026-12-04）：
+  - 认证：生成 ed25519 SSH 密钥（~/.ssh/id_ed25519），公钥已加到 GitHub，
+    `ssh -T git@github.com` 返回 "Hi denvixu-ai! You've successfully authenticated"。
+  - 主机指纹：用 ssh-keyscan 把 github.com 指纹写入 ~/.ssh/known_hosts，
+    并配置 ~/.ssh/config（HostKeyAlias github.com, StrictHostKeyChecking ask）。
+  - 网络：HTTPS 与 SSH 通道现已可达（git ls-remote HTTPS 返回 0）。
+  - Remote 已切换为 SSH：git@github.com:denvixu-ai/Tabbit-DSH.git
+  - 首次 push 成功：main -> main（00e3bc0 + f6d5e22 已推至 origin/main）。
+- 后续常规操作：push 不再需要交互认证（SSH key 已持久信任）。若某天 SSH key
+  从 GitHub 移除或主机指纹变化，再按此流程处理。
